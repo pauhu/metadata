@@ -16,7 +16,7 @@ This repository is a base pack: the open method in [METHOD.md](METHOD.md), plus 
 [METHOD.md](METHOD.md) is a step-by-step method you can run with your own tools, with checkable acceptance criteria and what each check does and does not prove.
 
 ## Utensils
-Empty templates and checks for the files the method names. Every check exits 0 on pass and 1 on fail with one reason line.
+Empty templates and checks for the files the method names. Each check prints PASS, FAIL or SKIP and exits 1 only on FAIL. SKIP means the record is still the empty template, so nothing was verified; an empty log while records exist is a FAIL. Dates must be real calendar dates, hashes 64 lowercase hex, and every path must resolve (symlinks followed) to a file inside the repository. Checks read records only: they do not run tests, fetch served copies or prove a record is true. `checks/lib/common.sh` holds the shared functions (not run on its own). Needs `sh`, `awk`, `realpath` and `python3` (JSON checks).
 
 - `profile.md`: DCAT and DCAT-AP versions in use, with the date set.
 - `required.tsv`: required and optional fields, with their version date.
@@ -27,11 +27,11 @@ Empty templates and checks for the files the method names. Every check exits 0 o
 - `readback.log`: the served copy compared with the file, per release.
 - `distributions.log`: access-URL and byte-size check output per build.
 - `changes.log`: one entry per field change (date, field, old value, new value, source).
-- `checks/check-shacl.sh`: fails if validation.log reports a violation or failure.
-- `checks/check-vocabulary.sh`: fails a vocabulary table with no version.
-- `checks/check-origin-version.sh`: fails a record with neither an origin version nor the status 'not given by origin'.
-- `checks/check-access.sh`: fails if distributions.log reports a failed access or size check.
-- `checks/check-readback.sh`: fails if readback.log reports a mismatch or failure.
+- `checks/check-shacl.sh`: each record in `records/` needs a CONFORMS row in validation.log; any violation, failure or error fails; an empty log with records fails. The validator is not run.
+- `checks/check-vocabulary.sh`: each table needs `version:` and a real `version_date:`; each `code: <table>/<value>` line in a record must exist in the table.
+- `checks/check-origin-version.sh`: each record needs `profile_version`, `origin_version`, a real `retrieved_at` not in the future, and a real `modified` date or an empty one with `modified_status: not given by origin`.
+- `checks/check-access.sh`: each `access_url:` in a record needs an OK row in distributions.log; a FAIL row or an empty log with URLs fails. URLs are not fetched.
+- `checks/check-readback.sh`: each record needs a MATCH row in readback.log; MISMATCH or failure fails; an empty log with records fails. The served copy is not fetched.
 - `.github/workflows/checks.yml`: runs every script in `checks/` on push.
 
 ## The Pauhu Menu
