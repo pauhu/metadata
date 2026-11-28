@@ -3,6 +3,10 @@
 # Copyright 2026 Pauhu Ltd, Apache-2.0.
 ROOT=$(cd "$(dirname "$0")/.." && pwd -P) || exit 1
 cd "$ROOT" || exit 1
+# Filenames may hold spaces: split only on newlines and never glob-expand.
+IFS='
+'
+set -f
 fail() { echo "FAIL: $*"; exit 1; }
 skip() { echo "SKIP: $*"; exit 0; }
 pass() { echo "PASS: $*"; exit 0; }

@@ -27,11 +27,11 @@ Empty templates and checks for the files the method names. Each check prints PAS
 - `readback.log`: the served copy compared with the file, per release.
 - `distributions.log`: access-URL and byte-size check output per build.
 - `changes.log`: one entry per field change (date, field, old value, new value, source).
-- `checks/check-shacl.sh`: each record in `records/` needs a CONFORMS row in validation.log; any violation, failure or error fails; an empty log with records fails. The validator is not run.
+- `checks/check-shacl.sh`: each record in `records/` needs a CONFORMS row in validation.log (`<UTC time>`, path, CONFORMS, sha256 of the record as validated); the latest row must carry the current hash, otherwise it is stale and fails; any violation, failure or error fails; an empty log with records fails. The validator is not run.
 - `checks/check-vocabulary.sh`: each table needs `version:` and a real `version_date:`; each `code: <table>/<value>` line in a record must exist in the table.
 - `checks/check-origin-version.sh`: each record needs `profile_version`, `origin_version`, a real `retrieved_at` not in the future, and a real `modified` date or an empty one with `modified_status: not given by origin`.
-- `checks/check-access.sh`: each `access_url:` in a record needs an OK row in distributions.log; a FAIL row or an empty log with URLs fails. URLs are not fetched.
-- `checks/check-readback.sh`: each record needs a MATCH row in readback.log; MISMATCH or failure fails; an empty log with records fails. The served copy is not fetched.
+- `checks/check-access.sh`: each `access_url:` in a record needs an OK row in distributions.log (`<UTC time>`, URL, OK, record path, sha256 of that record); the record must name the URL and match the hash, otherwise stale and fails; a FAIL row or an empty log with URLs fails. URLs are not fetched.
+- `checks/check-readback.sh`: each record needs a MATCH row in readback.log (`<UTC time>`, path, MATCH, sha256 of the local record compared); the latest row must carry the current hash; MISMATCH, a stale hash or an empty log with records fails. The served copy is not fetched.
 - `.github/workflows/checks.yml`: runs every script in `checks/` on push.
 
 ## The Pauhu Menu
